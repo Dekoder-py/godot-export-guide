@@ -314,21 +314,25 @@ Click Export Project`,
 </html>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Changa:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Figtree:wght@400;500;600;700&family=Source+Code+Pro:wght@500;700&display=swap');
 
   :root {
-    --bg: #efe4d4;
-    --surface: #fffaf4;
-    --surface-soft: #e7f4ec;
-    --surface-strong: #d4ebf7;
-    --ink: #1f2a26;
-    --muted: #4a5f56;
-    --teal: #5ca38d;
-    --teal-deep: #2d6e5d;
-    --orange: #ef9a57;
-    --orange-soft: #ffd7b5;
-    --line: rgba(45, 110, 93, 0.45);
-    --shadow: 0 18px 42px rgba(73, 56, 31, 0.12);
+    --bright-blue: #36c6fb;
+    --light-blue: #91e2ffce;
+    --very-light-blue: #baedff;
+    --very-dark-green: #132f1e;
+    --dark-green: #2e522b;
+    --medium-green: #76b070;
+    --semi-opaque-green: #64d6ff4d;
+    --medium-light-green: #76b07080;
+    --bg: #eae6e2;
+    --surface: #f4f2ef;
+    --surface-soft: #b0cba9;
+    --surface-strong: #baedff;
+    --ink: #132f1e;
+    --muted: #325142;
+    --line: rgba(19, 47, 30, 0.35);
+    --shadow: 0 10px 30px rgba(19, 47, 30, 0.12);
   }
 
   * {
@@ -342,9 +346,7 @@ Click Export Project`,
   }
 
   body {
-    background:
-      radial-gradient(circle at top left, rgba(255, 255, 255, 0.75), transparent 34%),
-      linear-gradient(135deg, #f3e9d9 0%, #e8dcc9 100%);
+    background: var(--bg);
     color: var(--ink);
     font-family: 'Figtree', sans-serif;
   }
@@ -364,9 +366,9 @@ Click Export Project`,
     justify-content: space-between;
     gap: 1rem;
     padding: 0.9rem 1rem;
-    border: 2px dashed var(--teal-deep);
+    border: 1.5px dashed var(--very-dark-green);
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--surface-strong), #c7e7f0);
+    background: var(--semi-opaque-green);
     box-shadow: var(--shadow);
   }
 
@@ -382,10 +384,11 @@ Click Export Project`,
     width: 4rem;
     height: 3.25rem;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--orange), #ffbc7f);
-    border: 2px dashed rgba(31, 42, 38, 0.35);
-    font-family: 'Changa', sans-serif;
-    font-size: 1.1rem;
+    background: var(--medium-green);
+    border: 1.5px dashed var(--very-dark-green);
+    color: var(--very-dark-green);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1rem;
     font-weight: 700;
   }
 
@@ -395,7 +398,7 @@ Click Export Project`,
   }
 
   .brand-title {
-    font-family: 'Changa', sans-serif;
+    font-family: 'ABeeZee', sans-serif;
     font-size: clamp(1.4rem, 2.8vw, 2rem);
     line-height: 1;
   }
@@ -414,20 +417,26 @@ Click Export Project`,
 
   .jump-link {
     padding: 0.45rem 0.7rem;
-    border: 1.5px dashed var(--teal-deep);
+    border: 1.5px dashed var(--very-dark-green);
     border-radius: 999px;
-    background: rgba(255, 250, 244, 0.9);
+    background: var(--light-blue);
     color: var(--ink);
     cursor: pointer;
     text-transform: lowercase;
   }
 
+  .jump-link:hover,
+  .jump-link:focus-visible {
+    background: var(--very-light-blue);
+    outline: none;
+  }
+
   .camp-shell {
     margin-top: 0.85rem;
     min-height: calc(100vh - 7rem);
-    border: 2px dashed var(--teal-deep);
+    border: 1.5px dashed var(--very-dark-green);
     border-radius: 18px;
-    background: rgba(255, 250, 244, 0.82);
+    background: rgba(118, 176, 112, 0.16);
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
@@ -446,7 +455,7 @@ Click Export Project`,
   .camp-rail,
   .camp-panel {
     min-height: 0;
-    border: 1.5px dashed var(--teal-deep);
+    border: 1.5px dashed var(--very-dark-green);
     border-radius: 14px;
     background: var(--surface);
   }
@@ -463,14 +472,14 @@ Click Export Project`,
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Source Code Pro', monospace;
     font-size: 0.75rem;
   }
 
   h1,
   h2 {
     margin: 0;
-    font-family: 'Changa', sans-serif;
+    font-family: 'ABeeZee', sans-serif;
     line-height: 1.02;
   }
 
@@ -495,8 +504,8 @@ Click Export Project`,
     margin-top: 1rem;
     padding: 0.9rem;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--surface-soft), #d7f0e3);
-    border: 1.5px dashed var(--teal-deep);
+    background: var(--surface-soft);
+    border: 1.5px dashed var(--very-dark-green);
   }
 
   .checkpoint-title,
@@ -522,7 +531,7 @@ Click Export Project`,
     padding: 0.8rem 0.85rem;
     border-radius: 14px;
     border: 1.5px dashed var(--line);
-    background: #fff;
+    background: #ffffffd9;
     color: var(--ink);
     cursor: pointer;
     display: grid;
@@ -543,9 +552,9 @@ Click Export Project`,
   .step-chip:hover,
   .step-chip:focus-visible,
   .step-chip.active {
-    background: #fef1e5;
+    background: var(--very-light-blue);
     transform: translateY(-1px);
-    box-shadow: inset 0 0 0 2px rgba(239, 154, 87, 0.28);
+    box-shadow: inset 0 0 0 2px rgba(54, 198, 251, 0.28);
     outline: none;
   }
 
@@ -569,7 +578,7 @@ Click Export Project`,
 
   .lead {
     margin: 0.55rem 0 0.8rem;
-    color: var(--teal-deep);
+    color: var(--dark-green);
     font-weight: 600;
   }
 
@@ -592,13 +601,13 @@ Click Export Project`,
     padding: 0.9rem;
     border-radius: 14px;
     border: 1.5px dashed rgba(255, 255, 255, 0.18);
-    background: #17342d;
+    background: var(--very-dark-green);
     overflow-x: auto;
   }
 
   .command-block code {
     color: #eafff2;
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Source Code Pro', monospace;
     font-size: 0.92rem;
     white-space: pre;
   }
@@ -606,8 +615,8 @@ Click Export Project`,
   .callout-box {
     padding: 0.85rem 0.9rem;
     border-radius: 14px;
-    border: 1.5px dashed var(--teal-deep);
-    background: linear-gradient(135deg, var(--orange-soft), #ffe6ce);
+    border: 1.5px dashed var(--very-dark-green);
+    background: rgba(54, 198, 251, 0.12);
   }
 
   .callout-box p {
@@ -621,17 +630,23 @@ Click Export Project`,
     gap: 0.8rem;
     align-items: center;
     padding: 0.8rem;
-    border-top: 2px dashed var(--teal-deep);
-    background: #f2e7d7;
+    border-top: 1.5px dashed var(--very-dark-green);
+    background: var(--semi-opaque-green);
   }
 
   .camp-nav button {
     padding: 0.72rem 0.95rem;
     border-radius: 12px;
-    border: 1.5px dashed var(--teal-deep);
-    background: #fffaf4;
+    border: 1.5px dashed var(--very-dark-green);
+    background: var(--light-blue);
     color: var(--ink);
     cursor: pointer;
+  }
+
+  .camp-nav button:hover,
+  .camp-nav button:focus-visible {
+    background: var(--very-light-blue);
+    outline: none;
   }
 
   .camp-nav button:disabled {
