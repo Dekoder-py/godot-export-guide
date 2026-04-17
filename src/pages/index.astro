@@ -1,17 +1,695 @@
 ---
+const steps = [
+  {
+    id: "prep",
+    tag: "Web Prep",
+    title: "Prepare Your Godot Project For Browser Export",
+    summary: "Make sure the game already runs cleanly in the editor before you package anything for the web.",
+    paragraphs: [
+      "Run the game inside Godot first and fix any missing files, console errors, or scene-loading problems there. Web export makes debugging slower, so this is the cheapest place to catch issues.",
+      "Set your game name, icon, startup scene, and version information in Project Settings before you export. Those small details matter once the game is sitting on an itch.io page."
+    ],
+    bullets: [
+      "Confirm the main scene launches without errors",
+      "Check UI scale and controls with a browser-sized window in mind",
+      "Set a clean project name and icon",
+      "Keep the first load light so players are not staring at a blank screen"
+    ],
+    callout: "If the game is unstable in the editor, exporting to web will not magically fix it."
+  },
+  {
+    id: "preset",
+    tag: "Preset",
+    title: "Install Templates And Create A Web Preset",
+    summary: "The correct export templates are the foundation of the whole web pipeline.",
+    paragraphs: [
+      "In Godot, install export templates that exactly match your editor version. If templates are missing or mismatched, web exports often fail before you even get a build folder.",
+      "If Godot will not download templates from inside the editor, first check that the editor's online features are enabled. In Editor Settings, look under the network connection settings and make sure network mode is enabled so the editor can make HTTP requests for things like template downloads.",
+      "Open Editor > Manage Export Templates and look at the version Godot is asking for. If templates are not installed yet, use the download option in that window and wait until Godot confirms they were added successfully.",
+      "If you downloaded templates manually, point Godot at the template file for the same version as your editor. Do not mix a 4.x editor with templates from a different 4.x release just because the numbers look close.",
+      "Once templates are installed, open Project > Export, add the Web preset, and review the basic settings before exporting.",
+      "Treat the preset like your repeatable packaging recipe: templates installed, Web preset added, then export."
+    ],
+    bullets: [
+      "Open `Editor > Manage Export Templates` first",
+      "If download does not work, enable online features in Editor Settings network options",
+      "Check the exact Godot version shown in the templates dialog",
+      "Install or download templates for that exact version",
+      "Re-open the templates dialog if you are not sure the install finished",
+      "Add the Web preset from Project > Export",
+      "Review canvas sizing, rendering, and file names",
+      "Save the preset so future exports stay consistent"
+    ],
+    code: `Editor > Manage Export Templates
+If needed: Editor Settings > Network > Connection
+Enable online features / network mode
 
+Install templates for the exact editor version
+
+Project > Export
+Add preset: Web
+Choose export folder
+Click Export Project`,
+    callout: "If template download inside Godot is unavailable, the issue is usually editor-level online access or a version mismatch, not the Web preset itself."
+  },
+  {
+    id: "export",
+    tag: "Build Folder",
+    title: "Export The Full Web Build",
+    summary: "A Godot web export is a small bundle of files, not just one page.",
+    paragraphs: [
+      "Export to a dedicated folder like builds/web so the release files stay together. You will upload this whole bundle to itch.io, not just the HTML file.",
+      "After exporting, check that the folder includes the HTML entry point plus the generated JavaScript, WebAssembly, and data files. Missing one of those files usually means the game will not load."
+    ],
+    bullets: [
+      "Export into a dedicated folder like builds/web",
+      "Keep every generated file together",
+      "Do not rename files casually after export",
+      "Archive the folder you know works"
+    ],
+    code: `builds/web/
+  index.html
+  game.js
+  game.wasm
+  game.pck`,
+    callout: "If you upload only `index.html`, itch.io will have nothing useful to run."
+  },
+  {
+    id: "test",
+    tag: "Browser Test",
+    title: "Test The Export Before Uploading",
+    summary: "Verify the actual exported build in a browser before you publish it anywhere.",
+    paragraphs: [
+      "Test the exported version in a real browser environment rather than assuming the editor preview tells the whole story. Web builds can behave differently with audio, fullscreen, saves, and touch input.",
+      "Pay special attention to loading time, font rendering, resizing, and any asset-heavy first scene. If the opening experience feels rough locally, it will feel rougher on itch.io."
+    ],
+    bullets: [
+      "Check startup time and first impression",
+      "Test keyboard, mouse, controller, or touch input",
+      "Verify audio starts correctly in browser",
+      "Resize the page and confirm the canvas behaves properly"
+    ],
+    callout: "A successful export is only step one. A good browser experience is the real goal."
+  },
+  {
+    id: "zip",
+    tag: "Package",
+    title: "Zip The Web Build For Itch.io",
+    summary: "itch.io expects your HTML game as a zip containing the whole exported site.",
+    paragraphs: [
+      "Take the contents of the exported web folder and compress them into a zip archive. The HTML file should sit at the root of that zip, not buried under extra parent folders if you want the upload to run cleanly.",
+      "Keep the zip simple and focused on the final build. This is not the place to include source files, project metadata, or unrelated assets from your Godot repository."
+    ],
+    bullets: [
+      "Zip the exported files together",
+      "Make sure `index.html` is at the top level of the zip",
+      "Exclude source project files and editor junk",
+      "Keep the archive name clear, like `my-game-web.zip`"
+    ],
+    callout: "The easiest itch.io mistake is uploading a zip with one extra folder layer around everything."
+  },
+  {
+    id: "itch",
+    tag: "Itch.io",
+    title: "Upload And Configure The Itch.io Page",
+    summary: "Once the zip is ready, itch.io needs a few settings so it knows this is a playable browser game.",
+    paragraphs: [
+      "Create or open your itch.io project, upload the zip as the game file, and mark it as a playable HTML build. That tells itch.io to run the exported page in the browser instead of treating it like a normal download.",
+      "Set the launch file if needed, choose the embed size, and tune the page presentation so the player lands on something polished instead of cramped or confusing."
+    ],
+    bullets: [
+      "Upload the zip on the project edit page",
+      "Mark the upload as playable in browser",
+      "Confirm the launch file is `index.html` if prompted",
+      "Adjust viewport size and page layout to fit the game"
+    ],
+    callout: "The export can be perfect and still fail on itch.io if the page settings are wrong."
+  },
+  {
+    id: "publish",
+    tag: "Publish Pass",
+    title: "Do A Final Itch.io Release Check",
+    summary: "Before you hit publish, make sure the page and the game feel finished together.",
+    paragraphs: [
+      "Open the itch.io page as a player would and test the embedded build end to end. Treat the page art, instructions, controls text, and browser frame as part of the product.",
+      "If something breaks after upload, go back to the exported folder, not the Godot editor guesses. Most last-mile problems are packaging, page settings, or browser-specific behavior."
+    ],
+    bullets: [
+      "Test the live embed on desktop and mobile-sized layouts",
+      "Add controls, credits, and a short description",
+      "Check load time, focus behavior, and fullscreen",
+      "Keep the working zip so re-uploads are fast"
+    ],
+    code: `Final check:
+1. Game loads on itch.io
+2. Controls are explained
+3. Canvas size feels right
+4. Audio and fullscreen work
+5. Page art matches the game`,
+    callout: "Players experience the itch.io page and the game as one thing, so polish both."
+  }
+];
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Godot Web Export Guide For Itch.io</title>
+    <meta
+      name="description"
+      content="A focused step-by-step guide for exporting a Godot game to web and uploading it to itch.io."
+    />
+  </head>
+  <body>
+    <div class="camp-page">
+      <header class="camp-top">
+        <div class="camp-brand">
+          <div class="brand-badge">WEB</div>
+          <div>
+            <p class="brand-title">Godot Web Export Guide</p>
+            <p class="brand-subtitle">A focused path from Godot to an itch.io playable browser build.</p>
+          </div>
+        </div>
+
+        <nav class="camp-links" aria-label="guide sections">
+          {steps.map((step, index) => (
+            <button type="button" class="jump-link" data-jump={index}>
+              {step.id}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main class="camp-shell">
+        <div class="camp-content">
+          <aside class="camp-rail">
+            <p class="rail-kicker">Export Route</p>
+            <h1>From Godot to itch.io.</h1>
+            <p class="rail-copy">
+              This version of the site is trimmed down to one clear goal: export your Godot game for the
+              browser and publish it as an HTML game on itch.io without the usual packaging mistakes.
+            </p>
+
+            <div class="checkpoint-box">
+              <p class="checkpoint-label">Current step</p>
+              <p class="checkpoint-title" id="step-label">{steps[0].tag}</p>
+              <p class="checkpoint-count"><span id="step-number">1</span> / {steps.length}</p>
+            </div>
+
+            <ul class="step-list">
+              {steps.map((step, index) => (
+                <li>
+                  <button
+                    type="button"
+                    class={`step-chip ${index === 0 ? "active" : ""}`}
+                    data-step={index}
+                    aria-pressed={index === 0 ? "true" : "false"}
+                  >
+                    <span>{step.tag}</span>
+                    <strong>{step.title}</strong>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>
+
+          <section class="camp-panel">
+            {steps.map((step, index) => (
+              <article class={`step-panel ${index === 0 ? "active" : ""}`} data-panel={index}>
+                <p class="module-tag">{step.tag}</p>
+                <h2>{step.title}</h2>
+                <p class="lead">{step.summary}</p>
+
+                {step.paragraphs.map((paragraph) => (
+                  <p class="paragraph">{paragraph}</p>
+                ))}
+
+                <ul class="bullet-list">
+                  {step.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+
+                {step.code ? (
+                  <pre class="command-block"><code>{step.code}</code></pre>
+                ) : null}
+
+                <div class="callout-box">
+                  <p>{step.callout}</p>
+                </div>
+              </article>
+            ))}
+          </section>
+        </div>
+
+        <footer class="camp-nav">
+          <button type="button" id="prev-step">← Previous</button>
+          <p class="nav-hint">Follow the route in order, then publish the same tested zip to itch.io.</p>
+          <button type="button" id="next-step">Next →</button>
+        </footer>
+      </main>
+    </div>
+
+    <script is:inline define:vars={{ stepCount: steps.length, stepMeta: steps.map((step) => ({ tag: step.tag })) }}>
+      const chips = Array.from(document.querySelectorAll('[data-step]'));
+      const panels = Array.from(document.querySelectorAll('[data-panel]'));
+      const jumps = Array.from(document.querySelectorAll('[data-jump]'));
+      const prev = document.querySelector('#prev-step');
+      const next = document.querySelector('#next-step');
+      const stepNumber = document.querySelector('#step-number');
+      const stepLabel = document.querySelector('#step-label');
+
+      let current = 0;
+
+      const sync = () => {
+        chips.forEach((chip, index) => {
+          const active = index === current;
+          chip.classList.toggle('active', active);
+          chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        panels.forEach((panel, index) => {
+          panel.classList.toggle('active', index === current);
+        });
+
+        stepNumber.textContent = String(current + 1);
+        stepLabel.textContent = stepMeta[current].tag;
+        prev.disabled = current === 0;
+        next.disabled = current === stepCount - 1;
+      };
+
+      chips.forEach((chip, index) => {
+        chip.addEventListener('click', () => {
+          current = index;
+          sync();
+        });
+      });
+
+      jumps.forEach((jump, index) => {
+        jump.addEventListener('click', () => {
+          current = index;
+          sync();
+        });
+      });
+
+      prev.addEventListener('click', () => {
+        if (current > 0) {
+          current -= 1;
+          sync();
+        }
+      });
+
+      next.addEventListener('click', () => {
+        if (current < stepCount - 1) {
+          current += 1;
+          sync();
+        }
+      });
+
+      sync();
+    </script>
+  </body>
 </html>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Changa:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root {
+    --bg: #efe4d4;
+    --surface: #fffaf4;
+    --surface-soft: #e7f4ec;
+    --surface-strong: #d4ebf7;
+    --ink: #1f2a26;
+    --muted: #4a5f56;
+    --teal: #5ca38d;
+    --teal-deep: #2d6e5d;
+    --orange: #ef9a57;
+    --orange-soft: #ffd7b5;
+    --line: rgba(45, 110, 93, 0.45);
+    --shadow: 0 18px 42px rgba(73, 56, 31, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(255, 255, 255, 0.75), transparent 34%),
+      linear-gradient(135deg, #f3e9d9 0%, #e8dcc9 100%);
+    color: var(--ink);
+    font-family: 'Figtree', sans-serif;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  .camp-page {
+    min-height: 100vh;
+    padding: 0.8rem;
+  }
+
+  .camp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 2px dashed var(--teal-deep);
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--surface-strong), #c7e7f0);
+    box-shadow: var(--shadow);
+  }
+
+  .camp-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .brand-badge {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 3.25rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--orange), #ffbc7f);
+    border: 2px dashed rgba(31, 42, 38, 0.35);
+    font-family: 'Changa', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .brand-title,
+  .brand-subtitle {
+    margin: 0;
+  }
+
+  .brand-title {
+    font-family: 'Changa', sans-serif;
+    font-size: clamp(1.4rem, 2.8vw, 2rem);
+    line-height: 1;
+  }
+
+  .brand-subtitle {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .camp-links {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .jump-link {
+    padding: 0.45rem 0.7rem;
+    border: 1.5px dashed var(--teal-deep);
+    border-radius: 999px;
+    background: rgba(255, 250, 244, 0.9);
+    color: var(--ink);
+    cursor: pointer;
+    text-transform: lowercase;
+  }
+
+  .camp-shell {
+    margin-top: 0.85rem;
+    min-height: calc(100vh - 7rem);
+    border: 2px dashed var(--teal-deep);
+    border-radius: 18px;
+    background: rgba(255, 250, 244, 0.82);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .camp-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr);
+    gap: 0.8rem;
+    padding: 0.8rem;
+    min-height: 0;
+  }
+
+  .camp-rail,
+  .camp-panel {
+    min-height: 0;
+    border: 1.5px dashed var(--teal-deep);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .camp-rail {
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .rail-kicker,
+  .module-tag,
+  .checkpoint-label {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: 'Changa', sans-serif;
+    line-height: 1.02;
+  }
+
+  h1 {
+    margin-top: 0.3rem;
+    font-size: clamp(2rem, 4vw, 3.35rem);
+  }
+
+  h2 {
+    margin-top: 0.4rem;
+    font-size: clamp(1.7rem, 3vw, 2.55rem);
+  }
+
+  .rail-copy,
+  .paragraph,
+  .lead,
+  .nav-hint {
+    line-height: 1.55;
+  }
+
+  .checkpoint-box {
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--surface-soft), #d7f0e3);
+    border: 1.5px dashed var(--teal-deep);
+  }
+
+  .checkpoint-title,
+  .checkpoint-count {
+    margin: 0.15rem 0 0;
+  }
+
+  .checkpoint-title {
+    font-weight: 700;
+  }
+
+  .step-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .step-chip {
+    width: 100%;
+    text-align: left;
+    padding: 0.8rem 0.85rem;
+    border-radius: 14px;
+    border: 1.5px dashed var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    gap: 0.2rem;
+    transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .step-chip span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .step-chip strong {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .step-chip:hover,
+  .step-chip:focus-visible,
+  .step-chip.active {
+    background: #fef1e5;
+    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 2px rgba(239, 154, 87, 0.28);
+    outline: none;
+  }
+
+  .camp-panel {
+    position: relative;
+    padding: 1rem;
+    overflow: hidden;
+  }
+
+  .step-panel {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 0.35rem;
+  }
+
+  .step-panel.active {
+    display: block;
+    animation: slide-in 180ms ease-out;
+  }
+
+  .lead {
+    margin: 0.55rem 0 0.8rem;
+    color: var(--teal-deep);
+    font-weight: 600;
+  }
+
+  .paragraph {
+    margin: 0 0 0.75rem;
+  }
+
+  .bullet-list {
+    margin: 0 0 0.85rem;
+    padding-left: 1.2rem;
+  }
+
+  .bullet-list li {
+    margin-bottom: 0.45rem;
+    line-height: 1.45;
+  }
+
+  .command-block {
+    margin: 0 0 0.85rem;
+    padding: 0.9rem;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.18);
+    background: #17342d;
+    overflow-x: auto;
+  }
+
+  .command-block code {
+    color: #eafff2;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.92rem;
+    white-space: pre;
+  }
+
+  .callout-box {
+    padding: 0.85rem 0.9rem;
+    border-radius: 14px;
+    border: 1.5px dashed var(--teal-deep);
+    background: linear-gradient(135deg, var(--orange-soft), #ffe6ce);
+  }
+
+  .callout-box p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .camp-nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.8rem;
+    border-top: 2px dashed var(--teal-deep);
+    background: #f2e7d7;
+  }
+
+  .camp-nav button {
+    padding: 0.72rem 0.95rem;
+    border-radius: 12px;
+    border: 1.5px dashed var(--teal-deep);
+    background: #fffaf4;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .camp-nav button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .nav-hint {
+    margin: 0;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .camp-content {
+      grid-template-columns: 1fr;
+    }
+
+    .camp-panel {
+      min-height: 26rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .camp-page {
+      padding: 0.55rem;
+    }
+
+    .camp-top,
+    .camp-content,
+    .camp-nav {
+      padding: 0.7rem;
+    }
+
+    .camp-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-hint {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+
+    .jump-link {
+      font-size: 0.84rem;
+    }
+  }
+</style>
